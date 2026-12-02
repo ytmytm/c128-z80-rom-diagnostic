@@ -54,6 +54,8 @@ VRAM is a separate memory from the C128's main RAM. Its quick test and optional 
 
 ## Images and ROM sockets
 
+Download ready-to-flash images and checksums from the [latest release](https://github.com/ytmytm/c128-z80-rom-diagnostic/releases/latest).
+
 Run `make` to generate these files in the repository root. Choose the image for your motherboard and programmable device.
 
 | Machine | Socket | Image | Layout |
@@ -104,7 +106,7 @@ make check-full check-countdowns check-configs
 xvfb-run -a make check-full check-countdowns check-configs
 ```
 
-The source archive is pinned and checksum-verified. Tests start with randomized main RAM. [Emulator validation and compatibility](docs/emulator-validation.md) documents the baseline and older-emulator limitations. The included GitHub Actions workflow is configured for x86-64 and ARM64 Linux, runs the test suite under Xvfb, and uploads the three images plus test evidence. Local validation during extraction used x86-64 Linux; the hosted workflow and ARM64 run await execution on GitHub.
+The source archive is pinned and checksum-verified. Tests start with randomized main RAM. [Emulator validation and compatibility](docs/emulator-validation.md) documents the baseline and older-emulator limitations. The included GitHub Actions workflow is configured for x86-64 and ARM64 Linux, runs the test suite under Xvfb, and uploads the three images plus test evidence. Local validation during extraction used x86-64 Linux. See the [Actions runs](https://github.com/ytmytm/c128-z80-rom-diagnostic/actions) for hosted validation of each revision.
 
 `make kernal64` and `make z64k` download the alternative emulators into `tools/`; Java 11+ is required. Their earlier validation is documented separately from the VICE baseline.
 
