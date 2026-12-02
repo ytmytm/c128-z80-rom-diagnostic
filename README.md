@@ -24,7 +24,7 @@ After a short border blink, the VDC shows the startup RAM test. The expected fir
 
 ### Healthy extended results
 
-The extended phase checks all 65,536 bytes of bank 0, including RAM hidden by ROM and MMU registers. It then tests independently detected extra banks, VDC RAM, CIA timers and the SID audio path. The pictured machine has 256 KiB main RAM and 64 KiB VRAM. A stock 128 KiB machine reports banks 2/3 as mirrors of 0/1 and tests bank 1.
+The extended phase checks all 65,536 bytes of bank 0, including RAM hidden by ROM and MMU registers. It then tests independently detected extra banks, VDC RAM, CIA timers and the SID audio path. The pictured machine has 256 KiB main RAM and 64 KiB VRAM. This capture also includes a completed optional VDC March test; the walkthrough below shows the menu before that test. A stock 128 KiB machine reports banks 2/3 as mirrors of 0/1 and tests bank 1.
 
 | VDC | VIC |
 |---|---|
@@ -53,6 +53,58 @@ VRAM is a separate memory from the C128's main RAM. Its quick test and optional 
 | VDC | VIC |
 |---|---|
 | <table><tr><td><img src="docs/images/vram-fail-vdc.png" width="856" height="288" alt="VDC reports an injected VRAM fault while preserving its screen"></td></tr></table> | <table><tr><td><img src="docs/images/vram-fail-vic.png" width="384" height="272" alt="VIC reports an injected VDC VRAM fault"></td></tr></table> |
+
+## Following a normal test run
+
+These additional captures show successive stages on the emulated 256 KiB C128 with 64 KiB VRAM.
+
+### Main RAM test in progress
+
+After bank 0 passes, both displays can show progress while the firmware tests additional banks. Here bank 1 is being verified with seed `$00`, step `2/6`. The page and step fields change as March progresses. A completed bank receives its own PASS or first-error report.
+
+| VDC | VIC |
+|---|---|
+| <table><tr><td><img src="docs/images/memory-progress-vdc.png" width="856" height="288" alt="VDC shows bank 1 March progress"></td></tr></table> | <table><tr><td><img src="docs/images/memory-progress-vic.png" width="384" height="272" alt="VIC mirrors bank 1 March progress"></td></tr></table> |
+
+### CIA keyboard input
+
+The eleven hexadecimal values are live keyboard-matrix masks. A set bit indicates a pressed key. In this example, emulated **A** and **1** are held: the second value becomes `$04` and the eighth becomes `$01`, producing `00 04 00 00 00 00 00 01 00 00 00`. Releasing the keys returns those values to `$00`. Space uses bit `$10` in the eighth value and starts the extended test. The separate CIA timer checks appear later in the results.
+
+| VDC | VIC |
+|---|---|
+| <table><tr><td><img src="docs/images/keyboard-active-vdc.png" width="856" height="288" alt="VDC keyboard masks with A and 1 held"></td></tr></table> | <table><tr><td><img src="docs/images/keyboard-active-vic.png" width="384" height="272" alt="VIC keyboard masks with A and 1 held"></td></tr></table> |
+
+### A global VDC color pair
+
+Panel **03/16** should show **light gray text on a blue VDC background**. Its caption names the expected foreground and background. Global-color panels advance after about five seconds; Space advances immediately. The VIC mirrors the instructions in its normal text colors.
+
+| VDC | VIC |
+|---|---|
+| <table><tr><td><img src="docs/images/color-pair-vdc.png" width="856" height="288" alt="VDC panel 03 light gray text on blue"></td></tr></table> | <table><tr><td><img src="docs/images/color-pair-vic.png" width="384" height="272" alt="VIC instructions for the VDC global color panel"></td></tr></table> |
+
+### VDC attribute colors
+
+The VDC should show sixteen labeled color swatches, four per row. The black swatch blends into the background. Each label names the color to expect. This exercises per-cell attributes; the VIC displays the accompanying instructions. Space or the countdown advances to the bitmap instructions.
+
+| VDC | VIC |
+|---|---|
+| <table><tr><td><img src="docs/images/attributes-vdc.png" width="856" height="288" alt="VDC sixteen labeled attribute color swatches"></td></tr></table> | <table><tr><td><img src="docs/images/attributes-vic.png" width="384" height="272" alt="VIC instructions for the VDC attribute test"></td></tr></table> |
+
+### VIC and VDC bitmaps
+
+Both displays show a grid with vertical stripes, horizontal stripes and a checkerboard. Their native resolutions differ: **640×200 on VDC** and **320×200 on VIC**. The bottom lines show the countdown and key reminders. Use the color keys, VDC inverse, fill and copy controls described below, or press Space to return to the results.
+
+| VDC | VIC |
+|---|---|
+| <table><tr><td><img src="docs/images/bitmap-vdc.png" width="856" height="288" alt="VDC bitmap with stripes checkerboard and controls"></td></tr></table> | <table><tr><td><img src="docs/images/bitmap-vic.png" width="384" height="272" alt="VIC bitmap with stripes checkerboard and controls"></td></tr></table> |
+
+### Final results before restart or VDC March
+
+This is the completed normal sequence, **before the optional VDC March test**. The screen reports main RAM, the quick VRAM test, CIA timers and the SID tone sequence. **Space** repeats the extended diagnostics; **M** starts VDC March. The 20-second countdown automatically repeats the diagnostics when no key is pressed. After March, its PASS or FAIL appears on the results screen.
+
+| VDC | VIC |
+|---|---|
+| <table><tr><td><img src="docs/images/final-menu-vdc.png" width="856" height="288" alt="VDC final results with Space and M choices before March"></td></tr></table> | <table><tr><td><img src="docs/images/final-menu-vic.png" width="384" height="272" alt="VIC final results with Space and M choices before March"></td></tr></table> |
 
 ## Images and ROM sockets
 
