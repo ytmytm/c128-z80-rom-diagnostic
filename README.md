@@ -1,6 +1,6 @@
 # C128 Z80 Diagnostic ROM
 
-A diagnostic firmware for the Commodore 128, written for the Z80 that runs first after reset. It starts without working main RAM, a working keyboard/CIA, or execution by the 8502. The first RAM test keeps its state in CPU registers and ROM. After RAM passes, the firmware uses it for more detailed diagnostics on both displays.
+A diagnostic firmware for the Commodore 128, written for the Z80 that runs first after reset. **It can diagnose a C128 that cannot boot BASIC, even with faulty main RAM, an unavailable keyboard/CIA, a non-working 8502 or bad original system ROMs.** The first RAM test keeps its state in CPU registers and ROM. After RAM passes, the firmware uses it for more detailed diagnostics on both displays.
 
 A C128 needs a substantial part of its hardware to work before the normal BASIC screen appears. This ROM reduces that startup path. It helps expose common RAM faults and provides a useful comparison when investigating the 8502 or the original system ROMs. If this diagnostic completes while normal firmware cannot boot, much of the machine's Z80, memory and display path has been exercised successfully. Further checks can then focus on the original ROMs, the 8502 and the circuitry specific to its operation.
 
@@ -16,41 +16,41 @@ These are emulator screenshots of this standalone firmware. The failure examples
 
 After a short border blink, the VDC shows the startup RAM test. The expected first result is `PASS 61435 BYTES BANK 0 STARTUP TEST`. The VIC becomes a reliable text display after this pass, when the Z80 installs its glyphs in verified RAM and sets color RAM to white.
 
-| VIC, 40 columns | VDC, 80 columns |
+| VDC, 80 columns | VIC, 40 columns |
 |---|---|
-| <img src="docs/images/startup-vic.png" width="480" alt="VIC startup RAM pass and keyboard monitor"> | <img src="docs/images/startup-vdc.png" width="480" alt="VDC startup RAM pass and keyboard monitor"> |
+| <img src="docs/images/startup-vdc.png" width="856" height="288" alt="VDC startup RAM pass and keyboard monitor"> | <img src="docs/images/startup-vic.png" width="384" height="272" alt="VIC startup RAM pass and keyboard monitor"> |
 
 ### Healthy extended results
 
 The extended phase checks all 65,536 bytes of bank 0, including RAM hidden by ROM and MMU registers. It then tests independently detected extra banks, VDC RAM, CIA timers and the SID audio path. The pictured machine has 256 KiB main RAM and 64 KiB VRAM. A stock 128 KiB machine reports banks 2/3 as mirrors of 0/1 and tests bank 1.
 
-| VIC | VDC |
+| VDC | VIC |
 |---|---|
-| <img src="docs/images/results-vic.png" width="480" alt="VIC extended results on a healthy 256 KiB machine"> | <img src="docs/images/results-vdc.png" width="480" alt="VDC extended results on a healthy 256 KiB machine"> |
+| <img src="docs/images/results-vdc.png" width="856" height="288" alt="VDC extended results on a healthy 256 KiB machine"> | <img src="docs/images/results-vic.png" width="384" height="272" alt="VIC extended results on a healthy 256 KiB machine"> |
 
 ### Main RAM failure during startup
 
 `FAIL 3456 00 A5` means address `$3456` returned `$A5` when `$00` was expected. Before main RAM passes, use the VDC for the result. The VIC screen and glyph storage are part of the RAM under test, so its image may be blank, corrupted or changing. Its border still indicates activity when that path works.
 
-| VIC, unreliable before RAM passes | VDC, error report |
+| VDC, error report | VIC, unreliable before RAM passes |
 |---|---|
-| <img src="docs/images/ram-fail-vic.png" width="480" alt="Unreliable VIC display during a deliberately injected startup RAM failure"> | <img src="docs/images/ram-fail-vdc.png" width="480" alt="VDC reports a deliberate RAM mismatch at 3456"> |
+| <img src="docs/images/ram-fail-vdc.png" width="856" height="288" alt="VDC reports a deliberate RAM mismatch at 3456"> | <img src="docs/images/ram-fail-vic.png" width="384" height="272" alt="Unreliable VIC display during a deliberately injected startup RAM failure"> |
 
 ### Additional-bank failure after bank 0 passes
 
 Here bank 0 is usable and both displays can report the same error. `BANK 1 ... FAIL FF02 00 A5` refers to physical address `$FF02` in bank 1. Testing continues with the remaining devices.
 
-| VIC | VDC |
+| VDC | VIC |
 |---|---|
-| <img src="docs/images/bank-fail-vic.png" width="480" alt="VIC reports an injected bank 1 fault"> | <img src="docs/images/bank-fail-vdc.png" width="480" alt="VDC reports the same injected bank 1 fault"> |
+| <img src="docs/images/bank-fail-vdc.png" width="856" height="288" alt="VDC reports the same injected bank 1 fault"> | <img src="docs/images/bank-fail-vic.png" width="384" height="272" alt="VIC reports an injected bank 1 fault"> |
 
 ### VDC RAM failure
 
 VRAM is a separate memory from the C128's main RAM. Its quick test and optional March test report VRAM addresses. The displayed screen, attributes and glyph ranges are protected, allowing the error to remain readable.
 
-| VIC | VDC |
+| VDC | VIC |
 |---|---|
-| <img src="docs/images/vram-fail-vic.png" width="480" alt="VIC reports an injected VDC VRAM fault"> | <img src="docs/images/vram-fail-vdc.png" width="480" alt="VDC reports an injected VRAM fault while preserving its screen"> |
+| <img src="docs/images/vram-fail-vdc.png" width="856" height="288" alt="VDC reports an injected VRAM fault while preserving its screen"> | <img src="docs/images/vram-fail-vic.png" width="384" height="272" alt="VIC reports an injected VDC VRAM fault"> |
 
 ## Images and ROM sockets
 
