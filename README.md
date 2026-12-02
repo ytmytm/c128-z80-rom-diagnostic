@@ -90,7 +90,7 @@ An installed compatible `x128` can be selected with `X128=/path/to/x128`. For th
 
 ```sh
 # Debian/Ubuntu dependencies for the emulator and automated tests
-sudo apt-get install build-essential curl flex bison pkg-config gettext texinfo \
+sudo apt-get install build-essential curl flex bison dos2unix xa65 pkg-config gettext texinfo \
   libgtk-3-dev libglew-dev libpng-dev zlib1g-dev xvfb xauth python3-pil
 make tools-vice
 make vice
