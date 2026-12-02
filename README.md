@@ -10,6 +10,8 @@ A C128 needs a substantial part of its hardware to work before the normal BASIC 
 
 ## What the screens show
 
+Screenshots are displayed at native resolution. Scroll the tables horizontally on narrower screens.
+
 These are emulator screenshots of this standalone firmware. The failure examples use deliberate fault injection. They illustrate the messages and display limitations; actual hardware faults can produce different patterns.
 
 ### Healthy startup
@@ -18,7 +20,7 @@ After a short border blink, the VDC shows the startup RAM test. The expected fir
 
 | VDC, 80 columns | VIC, 40 columns |
 |---|---|
-| <img src="docs/images/startup-vdc.png" width="856" height="288" alt="VDC startup RAM pass and keyboard monitor"> | <img src="docs/images/startup-vic.png" width="384" height="272" alt="VIC startup RAM pass and keyboard monitor"> |
+| <table><tr><td><img src="docs/images/startup-vdc.png" width="856" height="288" alt="VDC startup RAM pass and keyboard monitor"></td></tr></table> | <table><tr><td><img src="docs/images/startup-vic.png" width="384" height="272" alt="VIC startup RAM pass and keyboard monitor"></td></tr></table> |
 
 ### Healthy extended results
 
@@ -26,7 +28,7 @@ The extended phase checks all 65,536 bytes of bank 0, including RAM hidden by RO
 
 | VDC | VIC |
 |---|---|
-| <img src="docs/images/results-vdc.png" width="856" height="288" alt="VDC extended results on a healthy 256 KiB machine"> | <img src="docs/images/results-vic.png" width="384" height="272" alt="VIC extended results on a healthy 256 KiB machine"> |
+| <table><tr><td><img src="docs/images/results-vdc.png" width="856" height="288" alt="VDC extended results on a healthy 256 KiB machine"></td></tr></table> | <table><tr><td><img src="docs/images/results-vic.png" width="384" height="272" alt="VIC extended results on a healthy 256 KiB machine"></td></tr></table> |
 
 ### Main RAM failure during startup
 
@@ -34,7 +36,7 @@ The extended phase checks all 65,536 bytes of bank 0, including RAM hidden by RO
 
 | VDC, error report | VIC, unreliable before RAM passes |
 |---|---|
-| <img src="docs/images/ram-fail-vdc.png" width="856" height="288" alt="VDC reports a deliberate RAM mismatch at 3456"> | <img src="docs/images/ram-fail-vic.png" width="384" height="272" alt="Unreliable VIC display during a deliberately injected startup RAM failure"> |
+| <table><tr><td><img src="docs/images/ram-fail-vdc.png" width="856" height="288" alt="VDC reports a deliberate RAM mismatch at 3456"></td></tr></table> | <table><tr><td><img src="docs/images/ram-fail-vic.png" width="384" height="272" alt="Unreliable VIC display during a deliberately injected startup RAM failure"></td></tr></table> |
 
 ### Additional-bank failure after bank 0 passes
 
@@ -42,7 +44,7 @@ Here bank 0 is usable and both displays can report the same error. `BANK 1 ... F
 
 | VDC | VIC |
 |---|---|
-| <img src="docs/images/bank-fail-vdc.png" width="856" height="288" alt="VDC reports the same injected bank 1 fault"> | <img src="docs/images/bank-fail-vic.png" width="384" height="272" alt="VIC reports an injected bank 1 fault"> |
+| <table><tr><td><img src="docs/images/bank-fail-vdc.png" width="856" height="288" alt="VDC reports the same injected bank 1 fault"></td></tr></table> | <table><tr><td><img src="docs/images/bank-fail-vic.png" width="384" height="272" alt="VIC reports an injected bank 1 fault"></td></tr></table> |
 
 ### VDC RAM failure
 
@@ -50,7 +52,7 @@ VRAM is a separate memory from the C128's main RAM. Its quick test and optional 
 
 | VDC | VIC |
 |---|---|
-| <img src="docs/images/vram-fail-vdc.png" width="856" height="288" alt="VDC reports an injected VRAM fault while preserving its screen"> | <img src="docs/images/vram-fail-vic.png" width="384" height="272" alt="VIC reports an injected VDC VRAM fault"> |
+| <table><tr><td><img src="docs/images/vram-fail-vdc.png" width="856" height="288" alt="VDC reports an injected VRAM fault while preserving its screen"></td></tr></table> | <table><tr><td><img src="docs/images/vram-fail-vic.png" width="384" height="272" alt="VIC reports an injected VDC VRAM fault"></td></tr></table> |
 
 ## Images and ROM sockets
 
