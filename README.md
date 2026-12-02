@@ -1,0 +1,127 @@
+# C128 Z80 Diagnostic ROM
+
+A diagnostic firmware for the Commodore 128, written for the Z80 that runs first after reset. It starts without working main RAM, a working keyboard/CIA, or execution by the 8502. The first RAM test keeps its state in CPU registers and ROM. After RAM passes, the firmware uses it for more detailed diagnostics on both displays.
+
+A C128 needs a substantial part of its hardware to work before the normal BASIC screen appears. This ROM reduces that startup path. It helps expose common RAM faults and provides a useful comparison when investigating the 8502 or the original system ROMs. If this diagnostic completes while normal firmware cannot boot, much of the machine's Z80, memory and display path has been exercised successfully. Further checks can then focus on the original ROMs, the 8502 and the circuitry specific to its operation.
+
+**The computer still needs a working Z80, diagnostic ROM access, MMU, PLA, clocks and bus/glue logic. The current startup path also needs a responsive VDC and its own VRAM.** The VIC supplies the border indicator and, after main RAM passes, the 40-column text display. A faulty CIA can prevent keyboard input or correct VIC bank selection; the VDC and automatic progression provide another way to follow the tests. A reported RAM mismatch can originate in the RAM, address/data paths or their decoding. A successful diagnostic does not uniquely distinguish an 8502 fault from a fault in its surrounding circuitry.
+
+**RAM tests overwrite the memory they test.** This is replacement diagnostic firmware. Normal BASIC operation resumes after reinstalling the normal system ROM.
+
+## What the screens show
+
+These are emulator screenshots of this standalone firmware. The failure examples use deliberate fault injection. They illustrate the messages and display limitations; actual hardware faults can produce different patterns.
+
+### Healthy startup
+
+After a short border blink, the VDC shows the startup RAM test. The expected first result is `PASS 61435 BYTES BANK 0 STARTUP TEST`. The VIC becomes a reliable text display after this pass, when the Z80 installs its glyphs in verified RAM and sets color RAM to white.
+
+| VIC, 40 columns | VDC, 80 columns |
+|---|---|
+| <img src="docs/images/startup-vic.png" width="480" alt="VIC startup RAM pass and keyboard monitor"> | <img src="docs/images/startup-vdc.png" width="480" alt="VDC startup RAM pass and keyboard monitor"> |
+
+### Healthy extended results
+
+The extended phase checks all 65,536 bytes of bank 0, including RAM hidden by ROM and MMU registers. It then tests independently detected extra banks, VDC RAM, CIA timers and the SID audio path. The pictured machine has 256 KiB main RAM and 64 KiB VRAM. A stock 128 KiB machine reports banks 2/3 as mirrors of 0/1 and tests bank 1.
+
+| VIC | VDC |
+|---|---|
+| <img src="docs/images/results-vic.png" width="480" alt="VIC extended results on a healthy 256 KiB machine"> | <img src="docs/images/results-vdc.png" width="480" alt="VDC extended results on a healthy 256 KiB machine"> |
+
+### Main RAM failure during startup
+
+`FAIL 3456 00 A5` means address `$3456` returned `$A5` when `$00` was expected. Before main RAM passes, use the VDC for the result. The VIC screen and glyph storage are part of the RAM under test, so its image may be blank, corrupted or changing. Its border still indicates activity when that path works.
+
+| VIC, unreliable before RAM passes | VDC, error report |
+|---|---|
+| <img src="docs/images/ram-fail-vic.png" width="480" alt="Unreliable VIC display during a deliberately injected startup RAM failure"> | <img src="docs/images/ram-fail-vdc.png" width="480" alt="VDC reports a deliberate RAM mismatch at 3456"> |
+
+### Additional-bank failure after bank 0 passes
+
+Here bank 0 is usable and both displays can report the same error. `BANK 1 ... FAIL FF02 00 A5` refers to physical address `$FF02` in bank 1. Testing continues with the remaining devices.
+
+| VIC | VDC |
+|---|---|
+| <img src="docs/images/bank-fail-vic.png" width="480" alt="VIC reports an injected bank 1 fault"> | <img src="docs/images/bank-fail-vdc.png" width="480" alt="VDC reports the same injected bank 1 fault"> |
+
+### VDC RAM failure
+
+VRAM is a separate memory from the C128's main RAM. Its quick test and optional March test report VRAM addresses. The displayed screen, attributes and glyph ranges are protected, allowing the error to remain readable.
+
+| VIC | VDC |
+|---|---|
+| <img src="docs/images/vram-fail-vic.png" width="480" alt="VIC reports an injected VDC VRAM fault"> | <img src="docs/images/vram-fail-vdc.png" width="480" alt="VDC reports an injected VRAM fault while preserving its screen"> |
+
+## Images and ROM sockets
+
+Run `make` to generate these files in the repository root. Choose the image for your motherboard and programmable device.
+
+| Machine | Socket | Image | Layout |
+|---|---|---|---|
+| C128, C128D with the original board | **U35** | `C128-U35-Z80-DIAGNOSTIC-16K.bin` | 16 KiB diagnostic region |
+| C128DCR | **U32** | `C128DCR-U32-Z80-DIAGNOSTIC-32K.bin` | 16 KiB `$FF`, followed by the diagnostic region |
+| C128DCR with a compatible 64 KiB device/adapter | **U32**, the same socket as the 32 KiB image | `C128DCR-U32-Z80-DIAGNOSTIC-64K.bin` | Two identical copies of the 32 KiB image |
+
+The 64 KiB image works with either half selected. The former C64 firmware area and every other unused byte are filled with EPROM-friendly `$FF`. Building these images requires no original KERNAL, BASIC or private reference ROM file. The firmware remains on the Z80 throughout the tests.
+
+The 16 KiB region contains the Z80 boot window at file offset `$1000`, a short low-memory test at `$0F19`, and the extended diagnostics at `$2400`. Those correspond to C128 addresses `$D000`/Z80 `$0000`, `$CF19`, and `$E400`. `make check-images` checks the layouts, duplicate halves and all padding bytes.
+
+## Build
+
+Requirements for firmware builds are GNU Make 4.3+, Python 3 and curl. The build uses Pasmo from PATH or an explicit `PASMO=/path/to/pasmo`. Otherwise it installs Pasmo 0.5.3 under `tools/`, trying the verified x86-64 Linux package first and compiling the verified source archive when needed. The source fallback requires a native C++ compiler, tar and make.
+
+```sh
+make
+make check-images
+make help
+```
+
+```sh
+make clean
+```
+
+`clean` removes generated images and `build/`, including test captures. Downloaded tools are cached in `tools/`. All sources and build scripts needed by this project are inside this repository.
+
+## Run and test in VICE
+
+An installed compatible `x128` can be selected with `X128=/path/to/x128`. For the reproducible baseline, build unmodified VICE 3.8 locally:
+
+```sh
+# Debian/Ubuntu dependencies for the emulator and automated tests
+sudo apt-get install build-essential curl flex bison pkg-config gettext texinfo \
+  libgtk-3-dev libglew-dev libpng-dev zlib1g-dev xvfb xauth python3-pil
+make tools-vice
+make vice
+```
+
+`make vice` opens VIC and VDC. The emulator receives generated `$FF` placeholders for its unused ROM slots, so a separate Commodore ROM set is unnecessary. Automated tests select the dummy sound backend. The pinned test build omits ALSA/PulseAudio; use an audio-enabled installed VICE or the physical machine for the SID listening test.
+
+```sh
+# With a desktop display
+make check-full check-countdowns check-configs
+
+# Headless Linux, including CI
+xvfb-run -a make check-full check-countdowns check-configs
+```
+
+The source archive is pinned and checksum-verified. Tests start with randomized main RAM. [Emulator validation and compatibility](docs/emulator-validation.md) documents the baseline and older-emulator limitations. The included GitHub Actions workflow is configured for x86-64 and ARM64 Linux, runs the test suite under Xvfb, and uploads the three images plus test evidence. Local validation during extraction used x86-64 Linux; the hosted workflow and ARM64 run await execution on GitHub.
+
+`make kernal64` and `make z64k` download the alternative emulators into `tools/`; Java 11+ is required. Their earlier validation is documented separately from the VICE baseline.
+
+## Test sequence and controls
+
+- Startup tests 61,435 main-RAM bytes using register-only March C−, then displays the keyboard matrix and an extended-test prompt.
+- Space starts the extended phase immediately. A software countdown automatically takes the same action after approximately 20 seconds, allowing progress without keyboard input or working CIA timers.
+- The extended phase uses both `00/FF` and `55/AA` March patterns, tests hidden bank-0 RAM, probes extra banks independently, then tests those banks through a checked page-1 aperture.
+- The VDC size probe uses actual writes and reads. It selects 64 KiB geometry in R28 before probing, preserves that setting after detecting 64 KiB, and performs a quick address-pattern test in free VRAM.
+- Global VDC color panels advance after about five seconds. Space advances immediately. Attribute and bitmap-instruction panels have 20-second countdowns.
+- On the bitmap, `1–8` select background colors, `A–H` select foreground colors, and Shift selects the other eight entries. `I` toggles VDC inverse, `J` toggles hardware fill, and `K` performs hardware copy. Space or the countdown returns to results.
+- At the final results, **M** runs the optional VDC March test. Space or the 20-second countdown repeats the extended diagnostics. The March result has the same automatic repeat countdown.
+
+Software countdowns are calibrated for a stock Z80. A different CPU speed changes elapsed time. SID tones are a listening test; a printed message confirms that the firmware issued the sequence. [Implementation details, address ranges and full controls](docs/technical-notes.md) describe the checks and protected VRAM areas.
+
+## Credits and provenance
+
+The register-only ROM sequencing technique and choice of March patterns draw on David Giller's [TRS-80 diagnostic ROM](https://github.com/misterblack1/trs80-diagnosticrom), particularly its [ROM stack sequencing](https://github.com/misterblack1/trs80-diagnosticrom/blob/82f372b/spt.md) and [March routine](https://github.com/misterblack1/trs80-diagnosticrom/blob/82f372b/inc/memtestmarch.asm). The C128 MMU, dual-display and keyboard implementation is specific to this firmware.
+
+`glyphs.inc` contains 64 uppercase/graphics glyphs from Commodore character ROM 390059-01. `video_tables.inc` contains the 116 bytes of VIC/VDC initialization parameters previously read from C128 KERNAL `$E2C7–$E33A`. These small data tables are included explicitly so the firmware build is independent of a system ROM image. VICE, Pasmo and the alternative emulators are separate third-party projects fetched into the ignored tools cache.
