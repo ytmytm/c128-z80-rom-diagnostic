@@ -48,11 +48,11 @@ Here bank 0 is usable and both displays can report the same error. `BANK 1 ... F
 
 ### VDC RAM failure
 
-VRAM is a separate memory from the C128's main RAM. Its quick test and optional March test report VRAM addresses. The displayed screen, attributes and glyph ranges are protected, allowing the error to remain readable.
+VRAM is a separate memory from the C128's main RAM. Its quick test and optional March test report VRAM addresses. The displayed screen, attributes and glyph ranges are protected, allowing the error to remain readable. Both screenshots below show `VDC VRAM FAIL 3456 62 A5`: the quick test expected `$62` at VRAM address `$3456` and read the deliberately injected `$A5`.
 
 | VDC | VIC |
 |---|---|
-| <table><tr><td><img src="docs/images/vram-fail-vdc.png" width="856" height="288" alt="VDC reports an injected VRAM fault while preserving its screen"></td></tr></table> | <table><tr><td><img src="docs/images/vram-fail-vic.png" width="384" height="272" alt="VIC reports an injected VDC VRAM fault"></td></tr></table> |
+| <table><tr><td><img src="docs/images/vram-fail-vdc.png" width="856" height="288" alt="VDC VRAM FAIL 3456 62 A5 on the VDC display"></td></tr></table> | <table><tr><td><img src="docs/images/vram-fail-vic.png" width="384" height="272" alt="VDC VRAM FAIL 3456 62 A5 mirrored on the VIC display"></td></tr></table> |
 
 ## Following a normal test run
 
