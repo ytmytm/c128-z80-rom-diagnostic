@@ -4,6 +4,8 @@ A diagnostic firmware for the Commodore 128, written for the Z80 that runs first
 
 A C128 needs a substantial part of its hardware to work before the normal BASIC screen appears. This ROM reduces that startup path. It helps expose common RAM faults and provides a useful comparison when investigating the 8502 or the original system ROMs. If this diagnostic completes while normal firmware cannot boot, much of the machine's Z80, memory and display path has been exercised successfully. Further checks can then focus on the original ROMs, the 8502 and the circuitry specific to its operation.
 
+The original C128 diagnostic ROMs available at [World of Jani](https://blog.worldofjani.com/?p=164) need some working main RAM and cannot provide reliable diagnostics when it is entirely absent. If this firmware passes the extended tests and the 8502 works, you can continue testing with those diagnostic ROMs and their matching harness for broader peripheral and port coverage.
+
 **The computer still needs a working Z80, diagnostic ROM access, MMU, PLA, clocks and bus/glue logic. The current startup path also needs a responsive VDC and its own VRAM.** The VIC supplies the border indicator and, after main RAM passes, the 40-column text display. A faulty CIA can prevent keyboard input or correct VIC bank selection; the VDC and automatic progression provide another way to follow the tests. A reported RAM mismatch can originate in the RAM, address/data paths or their decoding. A successful diagnostic does not uniquely distinguish an 8502 fault from a fault in its surrounding circuitry.
 
 **RAM tests overwrite the memory they test.** This is replacement diagnostic firmware. Normal BASIC operation resumes after reinstalling the normal system ROM.
