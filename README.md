@@ -10,6 +10,21 @@ The original C128 diagnostic ROMs available at [World of Jani](https://blog.worl
 
 **RAM tests overwrite the memory they test.** This is replacement diagnostic firmware. Normal BASIC operation resumes after reinstalling the normal system ROM.
 
+## Connecting the 80-column display with a simple composite adapter
+
+You can view the VDC's 80-column output on a monitor or TV with a composite video input using just two wires from the C128's **RGBI** port. No active converter is needed for this **monochrome** connection. Use a male DE-9 plug and an RCA socket wired as follows:
+
+| C128 RGBI pin | RCA composite connection |
+|---|---|
+| **1 — Ground** | Outer shell / cable shield |
+| **7 — Monochrome video** | Center contact |
+
+Connect the RCA socket to the display's composite video input with a standard video cable. Check the connector's pin numbers before soldering: the solder-side view is mirrored relative to the mating face. The [Commodore 128 System Guide, Appendix C](https://commodore.ca/manuals/128_system_guide/app-c.htm) lists the RGBI connector pinout.
+
+The photo below shows one way to fit the RCA socket into a DE-9 connector hood. This connection lets you follow the VDC diagnostics before main RAM passes, but it cannot show the colors needed to assess the VDC color tests; those require an RGBI display or a suitable color converter.
+
+<img src="docs/images/c128mono.jpg" width="600" alt="Simple C128 RGBI to monochrome composite adapter with an RCA socket fitted into a DE-9 connector hood">
+
 ## What the screens show
 
 Screenshots are displayed at native resolution. Scroll the tables horizontally on narrower screens.
