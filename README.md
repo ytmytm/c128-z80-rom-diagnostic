@@ -10,17 +10,6 @@ The original C128 diagnostic ROMs available at [World of Jani](https://blog.worl
 
 **RAM tests overwrite the memory they test.** This is replacement diagnostic firmware. Normal BASIC operation resumes after reinstalling the normal system ROM.
 
-## Alternative C128 Z80 dead-test ROMs
-
-Two alternative diagnostic archives downloaded from the Forum64 [C128 Dead Test thread](https://www.forum64.de/index.php?thread/137369-c128-dead-test/) are preserved here for reference, with their original contents:
-
-| Archive | Contents | Main-RAM requirements and reporting limits |
-|---|---|---|
-| [Z80_Dead_Test_v1.05.zip](reference/Z80_Dead_Test_v1.05.zip) | Kinzi's Z80 Dead Test, with a VDC RAM test added by j_128; source, ROM, documentation and example images | Starts without working main RAM and tests `$2000–$23FF` without a stack. After this area passes, it supplies the stack and variables for further tests. Error text and glyphs use main RAM on the VIC, so a RAM fault can make the report unreadable; the border still signals failure. The VDC provides startup color indicators rather than an independent text report. |
-| [c128z80dt2.zip](reference/c128z80dt2.zip) | Z80DT 2.0 ROMs with international (`int`) and German DIN (`din`) character sets | Initial tests run from ROM with state and return addresses in CPU registers. Later tests of upper RAM in other banks execute a copy of the code from RAM. The VIC text display also depends on main RAM, so readable error details are not guaranteed when that memory fails. |
-
-Both alternatives can start without working main RAM; that capability is not unique to this project. **This firmware addresses their reporting limitation by showing the startup RAM result, including the failing address and expected/actual bytes, on the VDC using its separate VRAM.** The startup test keeps its state in CPU registers and ROM, and only enables the VIC text display after main RAM passes. This makes the initial report independent of the main RAM being tested, provided the VDC and its VRAM work. The comparison above is based on source and binary analysis, not a physical test with RAM removed.
-
 ## Connecting the 80-column display with a simple composite adapter
 
 You can view the VDC's 80-column output on a monitor or TV with a composite video input using just two wires from the C128's **RGBI** port. No active converter is needed for this **monochrome** connection. Use a male DE-9 plug and an RCA socket wired as follows:
@@ -203,6 +192,17 @@ The source archive is pinned and checksum-verified. Tests start with randomized 
 - At the final results, **M** runs the optional VDC March test. Space or the 20-second countdown repeats the extended diagnostics. The March result has the same automatic repeat countdown.
 
 Software countdowns are calibrated for a stock Z80. A different CPU speed changes elapsed time. SID tones are a listening test; a printed message confirms that the firmware issued the sequence. [Implementation details, address ranges and full controls](docs/technical-notes.md) describe the checks and protected VRAM areas.
+
+## Alternative C128 Z80 dead-test ROMs
+
+Two alternative diagnostic archives downloaded from the Forum64 [C128 Dead Test thread](https://www.forum64.de/index.php?thread/137369-c128-dead-test/) are preserved here for reference, with their original contents:
+
+| Archive | Contents | Main-RAM requirements and reporting limits |
+|---|---|---|
+| [Z80_Dead_Test_v1.05.zip](reference/Z80_Dead_Test_v1.05.zip) | Kinzi's Z80 Dead Test, with a VDC RAM test added by j_128; source, ROM, documentation and example images | Starts without working main RAM and tests `$2000–$23FF` without a stack. After this area passes, it supplies the stack and variables for further tests. Error text and glyphs use main RAM on the VIC, so a RAM fault can make the report unreadable; the border still signals failure. The VDC provides startup color indicators rather than an independent text report. |
+| [c128z80dt2.zip](reference/c128z80dt2.zip) | Z80DT 2.0 ROMs with international (`int`) and German DIN (`din`) character sets | Initial tests run from ROM with state and return addresses in CPU registers. Later tests of upper RAM in other banks execute a copy of the code from RAM. The VIC text display also depends on main RAM, so readable error details are not guaranteed when that memory fails. |
+
+Both alternatives can start without working main RAM; that capability is not unique to this project. **This firmware addresses their reporting limitation by showing the startup RAM result, including the failing address and expected/actual bytes, on the VDC using its separate VRAM.** The startup test keeps its state in CPU registers and ROM, and only enables the VIC text display after main RAM passes. This makes the initial report independent of the main RAM being tested, provided the VDC and its VRAM work.
 
 ## Credits and provenance
 
