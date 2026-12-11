@@ -206,6 +206,8 @@ Both alternatives can start without working main RAM; that capability is not uni
 
 ## Credits and provenance
 
+The [Commodore C-128 Service Manual (PDF)](reference/c128-service-manual.pdf) is the preliminary August 1985 edition (PN 314001-07). The local copy was downloaded from [Manualzz](https://manualzz.com/doc/57494847/commodore-c-128-service-manual).
+
 The register-only ROM sequencing technique and choice of March patterns draw on David Giller's [TRS-80 diagnostic ROM](https://github.com/misterblack1/trs80-diagnosticrom), particularly its [ROM stack sequencing](https://github.com/misterblack1/trs80-diagnosticrom/blob/82f372b/spt.md) and [March routine](https://github.com/misterblack1/trs80-diagnosticrom/blob/82f372b/inc/memtestmarch.asm). The C128 MMU, dual-display and keyboard implementation is specific to this firmware.
 
 `glyphs.inc` contains 64 uppercase/graphics glyphs from Commodore character ROM 390059-01. `video_tables.inc` contains the 116 bytes of VIC/VDC initialization parameters previously read from C128 KERNAL `$E2C7–$E33A`. These small data tables are included explicitly so the firmware build is independent of a system ROM image. VICE, Pasmo and the alternative emulators are separate third-party projects fetched into the ignored tools cache.
